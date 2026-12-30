@@ -225,16 +225,19 @@ test.describe('in English', () => {
 
   test('the numbers on the page are the ones in bench/results.json', async ({ page }) => {
     const { holdout, explore } = JSON.parse(bench('results.json'))
+    const { off, runs, hints, oldRules } = holdout
     await page.goto('')
     const measured = page.locator('.measured')
-    await expect(measured).toContainText(`${holdout.off} of ${holdout.runs} answers were off.`)
+    await expect(measured).toContainText(`${off} of ${runs} answers were off.`)
+    await expect(measured.getByText(`The hints are weak: they missed ${hints.missed} of those ${off}, and they came up on ${hints.falseAlarm} of the ${runs - off} right answers.`)).toBeVisible()
+    await expect(measured.getByText(`Of the ${oldRules.caught} they rejected, three were not a note at all and one repeated a marker from the prompt. The other ${off - oldRules.caught} had small damage`)).toBeVisible()
     const cells = (await measured.locator('tbody td').allTextContents()).map(Number)
     expect(cells).toEqual([
       holdout.oldRules.caught, holdout.hints.caught,
       holdout.off - holdout.oldRules.caught, holdout.hints.missed,
       holdout.oldRules.falseAlarm, holdout.hints.falseAlarm,
     ])
-    await expect(measured).toContainText(`The first ${explore.runs} answers`)
+    await expect(measured).toContainText(`looking at the first ${explore.runs} answers`)
     await expect(measured.locator('.points i')).toHaveCount(holdout.runs)
     await expect(measured.locator('.points .hinted')).toHaveCount(holdout.hints.caught)
     await expect(measured.locator('.points .missed')).toHaveCount(holdout.hints.missed)
@@ -470,5 +473,13 @@ base.describe('claims about the saved data', () => {
     const verdicts: Verdict[] = JSON.parse(bench('data/holdout/verdicts.json'))
     const kinds = new Set(verdicts.filter(v => !v.off && v.hints.length).map(v => JSON.stringify(v.hints)))
     expect([...kinds]).toEqual([JSON.stringify([{ type: 'lines-removed', lines: 1, blank: 1 }])])
+  })
+
+  base('the old rules rejected three answers that are not a note and one with a marker from the prompt', () => {
+    const verdicts: Verdict[] = JSON.parse(bench('data/holdout/verdicts.json'))
+    const rejected = verdicts.filter(v => v.oldRule).map(v => bench(`data/holdout/raw/${v.id}.md`))
+    expect(rejected.filter(answer => !/^# /m.test(answer))).toHaveLength(3)
+    expect(rejected.filter(answer => /^# /m.test(answer) && answer.startsWith('<note>\n'))).toHaveLength(1)
+    expect(rejected).toHaveLength(4)
   })
 })

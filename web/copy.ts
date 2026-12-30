@@ -76,15 +76,15 @@ const ko = {
   },
   hintsNote: '알려 주기만 하고 막지는 않습니다.',
 
-  skipped: (n: number) => `넣지 않은 것 ${n}건`,
-  skippedNone: '넣지 않은 것은 없습니다.',
-  skippedWhy: { edited: '나도 고친 줄이라 내 글을 남겼습니다.', unclear: '넣을 자리를 하나로 정할 수 없어 넣지 않았습니다.' } satisfies Record<Skipped['why'], string>,
+  skipped: (n: number) => `안 넣음 ${n}건`,
+  skippedNone: '안 넣은 것은 없습니다.',
+  skippedWhy: { edited: '나도 고친 줄이라 내 글을 남겼습니다.', unclear: '넣을 자리를 하나로 정할 수 없어 안 넣었습니다.' } satisfies Record<Skipped['why'], string>,
   mineText: '내 글',
   theirText: 'AI 글',
 
   refusedWhy: {
     edited: '이 줄을 그 뒤에 직접 고쳤기 때문에 무르지 않았습니다. 노트는 그대로입니다.',
-    unclear: '똑같은 줄이 이어져 있어 어느 자리인지 정할 수 없습니다. 짐작으로 고치지 않습니다. 노트는 그대로입니다.',
+    unclear: '똑같은 줄이 여럿이라 자리가 두 가지로 읽힙니다. 그래서 무르지 않았습니다. 노트는 그대로입니다.',
     already: '이미 물렀습니다.',
     'no-such-change': '그런 수정이 없습니다.',
   } satisfies Record<Refusal['why'], string>,
@@ -96,7 +96,7 @@ const ko = {
   said: (s: Said): string => {
     switch (s.type) {
       case 'waiting': return 'AI 답이 오기 전입니다.'
-      case 'answered': return `AI 답이 들어왔습니다. 바뀐 것은 ${s.changes}건입니다.` + (s.skipped ? ` 넣지 않은 것이 ${s.skipped}건 있습니다.` : '')
+      case 'answered': return `AI 답이 들어왔습니다. 바뀐 것은 ${s.changes}건입니다.` + (s.skipped ? ` 안 넣은 것이 ${s.skipped}건 있습니다.` : '')
       case 'answered-already': return 'AI 답은 이미 들어왔습니다.'
       case 'sample': return '그 사이 내가 다른 줄을 고쳤습니다.'
       case 'sample-gone': return '대신 고쳐 드릴 줄이 이미 바뀌었습니다. 노트를 직접 고쳐 보세요.'
@@ -115,22 +115,23 @@ const ko = {
   measured: '정말 그렇게 자주 어긋날까',
   measuredLead: (runs: number) => `지어낸 노트를 주고 모델이 전체를 다시 쓰게 한 뒤, 코드로 만든 정답과 한 줄씩 견줬습니다. 답은 모두 ${runs}개입니다.`,
   off: (off: number, runs: number) => `${runs}개 가운데 ${off}개가 정답과 어긋났습니다.`,
-  point: { fine: '맞은 답', hinted: '어긋남, 알림이 짚음', missed: '어긋남, 알림이 놓침', falseAlarm: '맞았는데 알림이 뜸' },
+  hintsAreWeak: (missed: number, off: number, alarms: number, right: number) => `알림은 약합니다. 어긋난 ${off}개 중 ${missed}개를 놓쳤고, 맞은 답 ${right}개 중 ${alarms}개에도 떴습니다. 바뀐 것을 한 건씩 보여 주는 목록이 이 도구이고, 알림은 그 옆에 붙는 참고일 뿐입니다.`,
+  point: { fine: '맞음', hinted: '어긋남, 알림 있음', missed: '어긋남, 알림 없음', falseAlarm: '맞음, 알림 있음' },
   boardAlt: '답 하나가 바둑판의 점 하나입니다.',
   table: '어긋난 답을 얼마나 짚었나',
   oldRules: '예전 거절 규칙',
   hints: '지금 알림',
   caught: '짚은 것',
   missed: '놓친 것',
-  falseAlarm: '맞았는데 울린 것',
-  oldRulesAre: '예전 거절 규칙은 글이 많이 줄었거나 절반 넘게 바뀌면 답을 통째로 거절했습니다.',
-  falseAlarmsAre: '맞은 답에 울린 알림은 모두 노트 끝의 빈 줄 하나가 없어졌다는 것이었습니다. 정답과 견줄 때는 이 빈 줄을 따지지 않았습니다.',
-  explore: (runs: number, off: number, caught: number) => `규칙을 만들 때 본 첫 ${runs}개는 위 숫자에 넣지 않았습니다. 그때는 ${off}개가 어긋났고, 예전 거절 규칙은 그중 ${caught}개를 잡았습니다.`,
+  falseAlarm: '맞았는데 뜬 것',
+  oldRulesAre: (caught: number, rest: number) => `예전 거절 규칙은 글이 크게 줄었거나, 머리말이 사라졌거나, “나머지는 그대로” 같은 줄이 있으면 답을 통째로 거절했습니다. 거절한 ${caught}개 중 3개는 노트가 아닌 답이었고, 1개는 프롬프트의 표시를 따라 쓴 것이었습니다. 작게 어긋난 나머지 ${rest}개는 모두 통과했습니다.`,
+  falseAlarmsAre: '맞은 답에 뜬 알림은 모두 노트 끝의 빈 줄 하나가 없어졌다는 것이었습니다. 정답과 견줄 때는 이 빈 줄을 따지지 않았습니다.',
+  explore: (runs: number) => `알림은 첫 ${runs}개 답을 보고 만들었습니다. 그 ${runs}개는 결과가 아니라서 여기에 넣지 않았습니다.`,
   caveat: '지어낸 노트로 조합마다 한 번씩만 쟀습니다. 모델 순위가 아닙니다.',
   method: '재는 방법과 원본 답 보기',
 
   limits: '못 하는 것',
-  limitsText: '바뀐 것이 맞는지 틀린지는 모릅니다. 날짜를 잘못 적어 와도 바뀌었다고 보여 줄 뿐이고, 판단은 사람이 합니다. 똑같은 줄이 이어져 어느 줄인지 정할 수 없으면 무르지 않습니다.',
+  limitsText: '바뀐 것이 맞는지 틀린지는 모릅니다. 날짜를 잘못 적어 와도 바뀌었다고 보여 줄 뿐이고, 판단은 사람이 합니다. 똑같은 줄이 여럿이라 자리가 두 가지로 읽히면 무르지 않습니다. 이 확인도 완전하지는 않아서, 드물게 똑같이 그럴듯한 자리 여럿 중 하나를 고르기도 합니다.',
   private: '이 페이지는 아무것도 밖으로 보내지 않습니다. 모두 브라우저 안에서 돌고, 보이는 AI 답은 미리 저장해 둔 것입니다.',
   examples: '앞의 세 상황은 예로 쓴 답이고, 뒤의 두 상황은 모델이 실제로 돌려준 답입니다.',
 }
@@ -154,7 +155,7 @@ const en: typeof ko = {
   },
   about: {
     steps: '',
-    asked: 'Only the two things you asked for changed. No line went missing, so there is no notice.',
+    asked: 'Only the two things you asked for changed. No line went missing, so there is no hint.',
     'same-line': 'While you waited, you edited the milk line yourself. Your text stays. The AI’s version is not thrown away, it is listed below.',
     'part-missing': 'The request was to tick eight to-dos. The note came back as if all was done, with only five ticked and one blank line gone. This tool cannot tell that part is missing. You notice it from the number of changes.',
     'request-in-note': 'All eight to-dos are ticked, but the request itself was pasted at the end of the note. Take back change 9 and only that part goes away.',
@@ -195,14 +196,14 @@ const en: typeof ko = {
   takeBackOne: id => `Take back change ${id}`,
   takenBackOne: id => `Taken back: change ${id}`,
 
-  hintsTitle: 'Notice',
+  hintsTitle: 'Hint',
   hint: h => {
     if (h.type === 'nothing-changed') return 'The AI’s answer changed nothing.'
     if (h.type === 'request-in-note') return `Your request ended up inside the note: “${h.line}”`
     if (h.blank === h.lines) return `${some(h.lines, 'blank line')} went missing.`
     return `${some(h.lines, 'line')} went missing.` + (h.blank ? ` ${h.blank} of them blank.` : '')
   },
-  hintsNote: 'Notices only tell you. They never block an answer.',
+  hintsNote: 'Hints only tell you. They never block an answer.',
 
   skipped: n => `${n} not merged`,
   skippedNone: 'Everything was merged.',
@@ -212,7 +213,7 @@ const en: typeof ko = {
 
   refusedWhy: {
     edited: 'Not taken back, because you edited this line yourself afterwards. The note has not changed.',
-    unclear: 'Several identical lines sit together, so the right place cannot be told. It does not guess. The note has not changed.',
+    unclear: 'Not taken back, because the same line is there several times and the place reads two ways. The note has not changed.',
     already: 'Already taken back.',
     'no-such-change': 'There is no such change.',
   },
@@ -243,22 +244,23 @@ const en: typeof ko = {
   measured: 'Does it really go wrong that often?',
   measuredLead: runs => `We gave models made-up notes, had them write the whole note back, and compared every line with an answer made by code. There were ${runs} answers.`,
   off: (off, runs) => `${off} of ${runs} answers were off.`,
-  point: { fine: 'Right', hinted: 'Off, the notice pointed at it', missed: 'Off, the notice missed it', falseAlarm: 'Right, but a notice came up' },
+  hintsAreWeak: (missed, off, alarms, right) => `The hints are weak: they missed ${missed} of those ${off}, and they came up on ${alarms} of the ${right} right answers. The tool is the list of changes. Hints are only side notes in it.`,
+  point: { fine: 'Right', hinted: 'Off, with a hint', missed: 'Off, no hint', falseAlarm: 'Right, with a hint' },
   boardAlt: 'Each point on the board is one answer.',
   table: 'How many off answers were pointed out',
   oldRules: 'Old reject rules',
-  hints: 'Notices now',
+  hints: 'Hints now',
   caught: 'Pointed out',
   missed: 'Missed',
   falseAlarm: 'False alarms',
-  oldRulesAre: 'The old rules rejected a whole answer when the text shrank a lot or more than half of it changed.',
+  oldRulesAre: (caught, rest) => `The old rules rejected a whole answer when the note shrank a lot, its front matter was gone, or a line said something like “rest unchanged”. Of the ${caught} they rejected, three were not a note at all and one repeated a marker from the prompt. The other ${rest} had small damage, and all of them passed.`,
   falseAlarmsAre: 'Every false alarm was about one blank line gone from the end of the note. The comparison with the right answer ignores that line.',
-  explore: (runs, off, caught) => `The first ${runs} answers, used while making the rules, are not in these numbers. There, ${off} were off and the old reject rules caught ${caught} of them.`,
+  explore: runs => `The hints were written after looking at the first ${runs} answers. Those are not a result, so they are left out here.`,
   caveat: 'The notes are made up and each combination ran once. This is not a ranking of models.',
   method: 'How it was measured, with the raw answers',
 
   limits: 'What it cannot do',
-  limitsText: 'It does not know whether a change is right. If the AI writes down a wrong date, it only shows you that the date changed, and you decide. When identical lines sit together and it cannot tell which one is meant, it does not take the change back.',
+  limitsText: 'It does not know whether a change is right. If the AI writes down a wrong date, it only shows you that the date changed, and you decide. When the same line is there several times and the place reads two ways, it refuses. That check is not a proof: in rare cases it picks one of several equally good places.',
   private: 'This page sends nothing anywhere. Everything runs in your browser, and the AI answers you see were saved beforehand.',
   examples: 'The answers in the first three situations were written as examples. The last two are what models really returned.',
 }

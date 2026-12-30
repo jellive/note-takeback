@@ -20,6 +20,7 @@ export function Measured({ copy: t }: { copy: Copy }) {
     <section className="measured" aria-labelledby="measured-title">
       <h2 id="measured-title">{t.measured}</h2>
       <p>{t.measuredLead(runs)} <strong>{t.off(off, runs)}</strong></p>
+      <p>{t.hintsAreWeak(hints.missed, off, hints.falseAlarm, runs - off)}</p>
       <div className="figures">
         <figure>
           <Board table={holdout} />
@@ -45,10 +46,10 @@ export function Measured({ copy: t }: { copy: Copy }) {
               <tr><th scope="row">{t.falseAlarm}</th><td>{oldRules.falseAlarm}</td><td>{hints.falseAlarm}</td></tr>
             </tbody>
           </table>
-          <p>{t.oldRulesAre}</p>
+          <p>{t.oldRulesAre(oldRules.caught, off - oldRules.caught)}</p>
           {hints.falseAlarm > 0 && <p>{t.falseAlarmsAre}</p>}
           <p>{t.caveat}</p>
-          <p>{t.explore(explore.runs, explore.off, explore.oldRules.caught)}</p>
+          <p>{t.explore(explore.runs)}</p>
           <p><a href={`${SOURCE}/tree/main/bench`}>{t.method}</a></p>
         </div>
       </div>
