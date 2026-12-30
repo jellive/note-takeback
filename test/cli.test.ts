@@ -56,6 +56,6 @@ test('says what was left out and what looks odd', () => {
 test('bad usage is told apart from a refusal', () => {
   expect(run().code).toBe(2)
   expect(run('receive', at('nope'), at('nope'), at('nope'))).toMatchObject({ code: 2, out: '' })
-  expect(run('undo', put('r.json', '{"version":2}'), '1', put('note.md', base))).toMatchObject({ code: 2, out: '' })
+  expect(run('undo', put('r.json', '{"version":2,"lines":[],"open":false,"changes":[]}'), '1', put('note.md', base))).toMatchObject({ code: 2, out: '' })
   expect(run('undo', put('r.json', 'not json'), '1', put('note.md', base))).toMatchObject({ code: 2, out: '' })
 })
