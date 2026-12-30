@@ -119,7 +119,7 @@ export function App() {
           <div className="inner">
             <div className="scenes" role="group" aria-label={t.situations}>
               {SCENES.map(id => (
-                <button key={id} type="button" aria-pressed={state.scene === id} onClick={() => act({ type: 'open', scene: id, lang })}>{t.scenes[id]}</button>
+                <button key={id} type="button" aria-pressed={state.scene === id} onClick={() => { if (id !== state.scene) act({ type: 'open', scene: id, lang }) }}>{t.scenes[id]}</button>
               ))}
             </div>
 
@@ -155,7 +155,7 @@ export function App() {
             <p className="said" role="status">{t.said(state.said)}</p>
 
             <div className="panes" ref={panes}>
-              <Note text={state.text} by={by} lang={noteLang} copy={t} onType={text => act({ type: 'type', text })} onReset={() => act({ type: 'open', scene: state.scene, lang })} />
+              <Note text={state.text} by={by} lang={noteLang} copy={t} onTouch={stop} onType={text => act({ type: 'type', text })} onReset={() => act({ type: 'open', scene: state.scene, lang })} />
               <Changes state={state} cue={cue} lang={noteLang} copy={t} onTakeBack={id => act({ type: 'take-back', id })} />
             </div>
           </div>

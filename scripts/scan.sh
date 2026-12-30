@@ -6,7 +6,8 @@ cd "$(dirname "$0")/.."
 
 patterns=$(mktemp "${TMPDIR:-/tmp}/scan.XXXXXX")
 hits=$(mktemp "${TMPDIR:-/tmp}/scan.XXXXXX")
-trap 'rm -f "$patterns" "$hits"' EXIT
+list=$(mktemp "${TMPDIR:-/tmp}/scan.XXXXXX")
+trap 'rm -f "$patterns" "$hits" "$list"' EXIT
 cat > "$patterns" <<'LIST'
 /(Users|home)/[a-z]
 [A-Za-z0-9._%+-]+@([A-Za-z0-9-]+\.)+[A-Za-z]{2,}
@@ -21,24 +22,30 @@ LIST
 if [ -n "${SCAN_EXTRA:-}" ]; then grep -v '^$' "$SCAN_EXTRA" >> "$patterns"; fi
 
 # Addresses that belong in a public commit.
-allowed='^(noreply@anthropic\.com|[0-9]+\+[A-Za-z0-9-]+@users\.noreply\.github\.com)$'
+allowed='^(noreply@(anthropic|github)\.com|[0-9]+\+[A-Za-z0-9-]+@users\.noreply\.github\.com)$'
 
 look() { # name: reads bytes from stdin
   { LC_ALL=C grep -aoiE -f "$patterns" || [ $? -eq 1 ]; } | { LC_ALL=C grep -avE "$allowed" || [ $? -eq 1 ]; } | sort -u | cut -c1-120 | sed "s|^|$1: |" >> "$hits"
 }
 
+# Lists go to a file first: a list that cannot be read must stop the scan, not shorten it.
+git ls-files -z --cached --others --exclude-standard > "$list"
 files=0
 while IFS= read -r -d '' file; do
   look "$file" < "$file"
   files=$((files + 1))
-done < <(git ls-files -z --cached --others --exclude-standard)
+done < "$list"
 
+git rev-list --all --objects > "$list"
 blobs=0
 while read -r id path; do
-  [ "$(git cat-file -t "$id")" = blob ] || continue
+  kind=$(git cat-file -t "$id") || { echo "scan: cannot read $id" >&2; exit 2; }
+  [ "$kind" = blob ] || continue
   git cat-file blob "$id" | look "history ${id:0:8} $path"
   blobs=$((blobs + 1))
-done < <(git rev-list --all --objects)
+done < "$list"
+git ls-files --cached --others --exclude-standard | look 'file name'
+git log --all --name-only --format= | look 'file name in history'
 git log --all --format='%an <%ae> %cn <%ce>%n%B' | look 'commit text'
 
 if [ "$files" -eq 0 ]; then echo 'scan: no files were read' >&2; exit 2; fi

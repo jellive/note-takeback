@@ -1,13 +1,12 @@
 import { edits } from '../src/align.ts'
 import type { Receipt } from '../src/index.ts'
-import { toRows } from '../src/lines.ts'
+import { keyOf, toRows } from '../src/lines.ts'
 
 export type Author = { who: 'ai' | 'undone'; id: number } | { who: 'you' }
 /** `was` is what stood in that place before; typing it back makes the line original again. */
 type Origin = { key: string; author?: Author; was?: string }
 
 const keys = (text: string) => toRows(text).map(r => r.key)
-const key = (raw: string) => toRows(raw)[0]?.key ?? ''
 
 /** The lines the note had right after the AI's edits went in, minus what was taken back, each with its author. */
 function origins(base: string, sent: string, receipt: Receipt): Origin[] {
@@ -25,7 +24,7 @@ function origins(base: string, sent: string, receipt: Receipt): Origin[] {
     untouchedByAi(c.at)
     const paired = !c.undone && c.before.length === c.after.length
     const rows = c.undone ? c.before : c.after
-    rows.forEach((raw, i) => out.push({ key: key(raw), author: { who: c.undone ? 'undone' : 'ai', id: c.id }, was: paired ? key(c.before[i]!) : undefined }))
+    rows.forEach((raw, i) => out.push({ key: keyOf(raw), author: { who: c.undone ? 'undone' : 'ai', id: c.id }, was: paired ? keyOf(c.before[i]!) : undefined }))
     m += c.before.length
   }
   untouchedByAi(receipt.lines.length)
@@ -41,9 +40,11 @@ export function authors(note: { base: string; sent: string; receipt: Receipt | n
   const same = (until: number) => { for (; r < until; r++) out.push(from[r]!.author) }
   for (const h of edits(from.map(o => o.key), now)) {
     same(h.from)
-    for (let i = 0; i < h.size; i++) {
-      const typedBack = h.len === h.size && from[h.from + i]!.was === now[h.to + i]
-      out.push(typedBack ? undefined : { who: 'you' })
+    let left = from.slice(h.from, h.from + h.len)
+    for (const line of now.slice(h.to, h.to + h.size)) {
+      const typedBack = left.findIndex(o => o.was === line)
+      out.push(typedBack < 0 ? { who: 'you' } : undefined)
+      left = left.slice(typedBack + 1)
     }
     r = h.from + h.len
   }

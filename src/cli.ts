@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
 import { receive, takeBack, type Hint, type Receipt } from './index.ts'
 
@@ -11,7 +11,7 @@ note-takeback undo <receipt> <number> <mine>
     Prints the note without that one change and updates the receipt.
 
 Your note file is never written. Send the output to a new file, not to the file you read from.
-Exit codes: 0 done, 1 refused (nothing printed, nothing written), 2 wrong usage.`
+Exit codes: 0 done, 1 refused (nothing printed, nothing written), 2 wrong usage or a file problem.`
 
 const say = (text: string) => process.stderr.write(`${text}\n`)
 const block = (lines: string[], indent = '   ') => lines.map(l => l.trimEnd()).join(`\n${indent}  `) || '(nothing)'
@@ -28,10 +28,27 @@ const refusals = {
   'no-such-change': 'the receipt has no change with this number',
 }
 
+function read(file: string): string {
+  try {
+    return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(readFileSync(file))
+  } catch (error) {
+    throw error instanceof TypeError ? new Error(`${file} is not UTF-8 text`) : error
+  }
+}
+
 function readReceipt(file: string): Receipt {
-  const receipt = JSON.parse(readFileSync(file, 'utf8')) as Receipt
+  const receipt = JSON.parse(read(file)) as Receipt
   if (receipt?.version !== 1 || !Array.isArray(receipt.lines) || !Array.isArray(receipt.changes)) throw new Error(`${file} is not a receipt of this version`)
   return receipt
+}
+
+/** The receipt is written once the note is out, so that a failed write can be tried again. */
+function finish(text: string, file: string | undefined, receipt: Receipt) {
+  process.stdout.on('error', error => {
+    say(`The note could not be written: ${error.message}`)
+    process.exitCode = 2
+  })
+  process.stdout.write(text, error => { if (!error && file) writeFileSync(file, JSON.stringify(receipt)) })
 }
 
 function main(): number {
@@ -41,10 +58,10 @@ function main(): number {
   })
 
   if (command === 'receive' && args.length === 3) {
-    const [base, mine, theirs] = args.map(file => readFileSync(file, 'utf8')) as [string, string, string]
+    const [base, mine, theirs] = args.map(read) as [string, string, string]
+    if (values.receipt && existsSync(values.receipt)) readReceipt(values.receipt) // only an older receipt may be replaced
     const r = receive({ base, mine, theirs, request: values.request })
-    if (values.receipt) writeFileSync(values.receipt, JSON.stringify(r.receipt))
-    process.stdout.write(r.text)
+    finish(r.text, values.receipt, r.receipt)
     say(`${r.receipt.changes.length} change(s)`)
     for (const c of r.receipt.changes) say(`${c.id}  ${block(c.before)}\n   → ${block(c.after)}`)
     for (const s of r.skipped) say(`Not merged: ${refusals[s.why]}\n   yours: ${block(s.yours)}\n   AI:    ${block(s.theirs)}`)
@@ -54,13 +71,12 @@ function main(): number {
 
   if (command === 'undo' && args.length === 3) {
     const [file, id, mine] = args as [string, string, string]
-    const r = takeBack({ current: readFileSync(mine, 'utf8'), receipt: readReceipt(file), id: Number(id) })
+    const r = takeBack({ current: read(mine), receipt: readReceipt(file), id: Number(id) })
     if (!r.ok) {
       say(`Refused: ${refusals[r.why]}\n   before the AI: ${block(r.before)}\n   in your note:  ${block(r.yours)}`)
       return 1
     }
-    writeFileSync(file, JSON.stringify(r.receipt))
-    process.stdout.write(r.text)
+    finish(r.text, file, r.receipt)
     return 0
   }
 

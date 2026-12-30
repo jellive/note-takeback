@@ -129,6 +129,11 @@ test('a wiped note without a final line break comes back without one', () => {
   expect(ok(takeBack({ current: first.text, receipt: first.receipt, id: 2 })).text).toBe('a\nc')
 })
 
+test('a line that starts with a byte order mark, as in joined files, can be taken back', () => {
+  const { text, receipt } = from('head\nmiddle\n', 'head\n\uFEFFchanged\n')
+  expect(ok(takeBack({ current: text, receipt, id: 1 })).text).toBe('head\nmiddle\n')
+})
+
 test('a refusal is not sticky and does not touch the receipt', () => {
   const { text, receipt } = from(list, done)
   const copy = structuredClone(receipt)

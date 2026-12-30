@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { closeSync, mkdtempSync, openSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, test } from 'vitest'
@@ -9,7 +9,7 @@ const base = '# List\n- [ ] milk\n- [ ] eggs\n- [ ] bread\n'
 const theirs = '# List\n- [x] milk\n- [x] eggs\n- [ ] bread\n'
 let dir: string
 const at = (name: string) => join(dir, name)
-const put = (name: string, text: string) => { writeFileSync(at(name), text); return at(name) }
+const put = (name: string, text: string | Uint8Array) => { writeFileSync(at(name), text); return at(name) }
 const read = (name: string) => readFileSync(at(name), 'utf8')
 const run = (...args: string[]) => {
   const r = spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8' })
@@ -51,6 +51,32 @@ test('says what was left out and what looks odd', () => {
   expect(r.out).toContain('- [ ] oat milk')
   expect(r.err).toContain('Not merged')
   expect(r.err).toContain('your request ended up inside the note')
+})
+
+test('a receipt never lands on top of a note', () => {
+  const [b, mine, ai] = [put('base.md', base), put('note.md', base), put('ai.md', theirs)]
+  expect(run('receive', b, mine, ai, '--receipt', mine)).toMatchObject({ code: 2, out: '' })
+  expect(read('note.md')).toBe(base)
+  expect(run('receive', b, mine, ai, '--receipt', at('r.json')).code).toBe(0)
+  expect(run('receive', b, mine, ai, '--receipt', at('r.json')).code).toBe(0)
+})
+
+test('when the note cannot be written out, the change can still be taken back', () => {
+  run('receive', put('base.md', base), put('note.md', base), put('ai.md', theirs), '--receipt', at('r.json'))
+  put('merged.md', theirs)
+  const before = read('r.json')
+  const closed = openSync(at('merged.md'), 'r')
+  const r = spawnSync(process.execPath, [cli, 'undo', at('r.json'), '1', at('merged.md')], { stdio: ['ignore', closed, 'pipe'], encoding: 'utf8' })
+  closeSync(closed)
+  expect(r.status).toBe(2)
+  expect(read('r.json')).toBe(before)
+})
+
+test('a note in another encoding is refused, not garbled', () => {
+  const korean = Uint8Array.from([0xc7, 0xd2, 0x20, 0xc0, 0xcf, 0x0a]) // "할 일" in EUC-KR
+  const r = run('receive', put('base.md', korean), put('note.md', korean), put('ai.md', theirs))
+  expect(r).toMatchObject({ code: 2, out: '' })
+  expect(r.err).toContain('UTF-8')
 })
 
 test('bad usage is told apart from a refusal', () => {

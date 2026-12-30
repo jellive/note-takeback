@@ -45,6 +45,12 @@ test('an AI line I edit becomes mine, and is nobody’s once I type the old text
   expect(labels(theirs, { edit: t => t.replace('EGGS', 'eggs') })[1]).toBe('eggs')
 })
 
+test('it stays nobody’s when I add a line below it', () => {
+  const theirs = note('milk', 'EGGS', 'bread', 'leeks')
+  expect(labels(theirs, { edit: t => t.replace('EGGS', 'eggs\njam') })).toEqual(['milk', 'eggs', 'jam: you', 'bread', 'leeks'])
+  expect(labels(theirs, { edit: t => t.replace('EGGS', 'jam\neggs') })).toEqual(['milk', 'jam: you', 'eggs', 'bread', 'leeks'])
+})
+
 test('labels follow their lines when I add and remove lines above', () => {
   const theirs = note('milk', 'eggs', 'BREAD', 'leeks')
   expect(labels(theirs, { edit: t => 'a\nb\n' + t })).toEqual(['a: you', 'b: you', 'milk', 'eggs', 'BREAD: ai1', 'leeks'])

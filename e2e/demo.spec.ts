@@ -91,6 +91,27 @@ test.describe('in English', () => {
     await expect(page.getByRole('button', { name: t.again })).toBeVisible()
   })
 
+  test('selecting text during the playback stops it and keeps the selection', async ({ page }) => {
+    await page.goto('')
+    await page.getByRole('button', { name: t.play }).click()
+    await expect(note(page)).toHaveValue(ANSWERED)
+    await page.locator('.rows li').first().scrollIntoViewIfNeeded()
+    const box = (await page.locator('.rows li .ghost').first().boundingBox())!
+    await page.mouse.dblclick(box.x + 40, box.y + 12)
+    await expect(page.getByRole('button', { name: t.again })).toBeVisible()
+    await page.keyboard.type('Errands')
+    await expect(note(page)).toHaveValue(ANSWERED.replace('Shopping', 'Errands'))
+  })
+
+  test('pressing the situation I am already in keeps what I typed', async ({ page }) => {
+    await page.goto('')
+    await steps(page, 1).click()
+    await clickAfterLine(page, 5)
+    await page.keyboard.type(' rolls')
+    await scene(page, 'en', 'steps')
+    await expect(note(page)).toHaveValue(ANSWERED.replace('Bread', 'Bread rolls'))
+  })
+
   test('the playback can be stopped', async ({ page }) => {
     await page.clock.install()
     await page.goto('')

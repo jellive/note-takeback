@@ -9,7 +9,7 @@ export const Stone = ({ who, id }: { who: Author['who']; id?: number }) => <span
  * The note is a plain textarea. Behind it lies the same text, line by line, invisible but wrapped the same way,
  * so each label sits next to its line and the sheet grows with the text.
  */
-export function Note({ text, by, lang, copy: t, onType, onReset }: { text: string; by: (Author | undefined)[]; lang: Lang; copy: Copy; onType: (text: string) => void; onReset: () => void }) {
+export function Note({ text, by, lang, copy: t, onTouch, onType, onReset }: { text: string; by: (Author | undefined)[]; lang: Lang; copy: Copy; onTouch: () => void; onType: (text: string) => void; onReset: () => void }) {
   return (
     <section className="note" aria-labelledby="note-title" style={{ '--rows': text.split('\n').length } as CSSProperties}>
       <div className="pane-head">
@@ -40,6 +40,8 @@ export function Note({ text, by, lang, copy: t, onType, onReset }: { text: strin
           aria-describedby="note-help"
           lang={lang}
           value={text}
+          onFocus={onTouch}
+          onPointerDown={onTouch}
           onChange={e => onType(e.target.value)}
           spellCheck={false}
           autoCapitalize="off"

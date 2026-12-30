@@ -7,10 +7,11 @@ export type Row = { key: string; raw: string }
 /** Splits on \n only: characters such as U+2028 are part of a line. The byte order mark belongs to the note, not to a line. */
 export function toRows(text: string): Row[] {
   const parts = unmark(text).match(/[^\n]*\n|[^\n]+$/g) ?? []
-  return parts.map(raw => ({ key: body(raw).normalize('NFC'), raw }))
+  return parts.map(raw => ({ key: keyOf(raw), raw }))
 }
 
 export const body = (raw: string) => raw.replace(EOL, '')
+export const keyOf = (raw: string) => body(raw).normalize('NFC')
 export const ending = (raw: string) => raw.slice(body(raw).length)
 const unmark = (text: string) => (text.startsWith(BOM) ? text.slice(1) : text)
 
