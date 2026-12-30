@@ -25,17 +25,17 @@ function align(a: string[], b: string[], fromEnd: boolean): Hunk[] {
   return found.map(h => ({ ...h, from: h.from + head, to: h.to + head }))
 }
 
-/** One edited line, one hunk — so that each can be taken back on its own. */
-function split(a: string[], b: string[], h: Hunk): Hunk[] {
+/** Cuts a hunk at lines that are certainly the same line. With `guess`, equally long stretches are also paired one by one. */
+function split(a: string[], b: string[], h: Hunk, fromEnd: boolean, guess: boolean): Hunk[] {
   if (!h.len || !h.size) return [h]
   const same = (list: string[], at: number, n: number) => list.slice(at, at + n).map(skeleton)
-  const rest = diff(same(a, h.from, h.len), same(b, h.to, h.size))
+  const rest = align(same(a, h.from, h.len), same(b, h.to, h.size), fromEnd)
   const out: Hunk[] = []
   let [i, j] = [0, 0]
   const pair = (until: number) => { for (; i < until; i++, j++) out.push({ from: h.from + i, len: 1, to: h.to + j, size: 1 }) }
   for (const r of rest) {
     pair(r.from)
-    if (r.len === r.size) pair(r.from + r.len)
+    if (r.len === r.size && (guess || r.len === 1)) pair(r.from + r.len)
     else {
       out.push({ from: h.from + r.from, len: r.len, to: h.to + r.to, size: r.size })
       i += r.len
@@ -46,15 +46,17 @@ function split(a: string[], b: string[], h: Hunk): Hunk[] {
   return out
 }
 
-export function hunks(a: string[], b: string[], fromEnd = false): Hunk[] {
-  return align(a, b, fromEnd).flatMap(h => split(a, b, h))
+/** One edited line, one hunk — so that each can be shown and taken back on its own. */
+export function edits(a: string[], b: string[]): Hunk[] {
+  return align(a, b, false).flatMap(h => split(a, b, h, false, true))
 }
 
 export type Place = { at: number } | { why: 'edited' | 'unclear'; from: number; to: number }
 
 /** Answers where a stretch of `a` is in `b` now, or why that cannot be said. `put` is what would replace it. */
 export function locator(a: string[], b: string[]): (from: number, len: number, put: string[]) => Place {
-  const [down, up] = [hunks(a, b), hunks(a, b, true)]
+  // Pairing by count is good enough to show a change, not to decide where one goes.
+  const [down, up] = [false, true].map(fromEnd => align(a, b, fromEnd).flatMap(h => split(a, b, h, fromEnd, false))) as [Hunk[], Hunk[]]
 
   const find = (all: Hunk[], from: number, len: number): Place => {
     let shift = 0

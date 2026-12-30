@@ -36,6 +36,13 @@ describe('merging', () => {
     expect(r.skipped).toMatchObject([{ why: 'edited', yours: [] }])
   })
 
+  test('does not guess where a new line goes when I rewrote both lines around it', () => {
+    const mine = list.replace('- [ ] milk', 'buy oat milk').replace('- [ ] eggs', 'and a dozen eggs')
+    const r = receive({ base: list, mine, theirs: swap(list, '- [ ] eggs\n', '- [ ] butter\n- [ ] eggs\n') })
+    expect(r.text).toBe(mine)
+    expect(r.skipped).toMatchObject([{ why: 'edited', theirs: ['- [ ] butter\n'] }])
+  })
+
   test('two additions in the same place both survive, mine first', () => {
     const r = receive({ base: list, mine: `${list}- [ ] rice\n`, theirs: `${list}- [ ] tofu\n` })
     expect(r.text).toBe(`${list}- [ ] rice\n- [ ] tofu\n`)
@@ -132,6 +139,8 @@ describe('hints inform, they never block', () => {
     expect(receive({ base: list, mine: list, theirs: `${list}- [ ] tofu for Friday\n`, request }).hints).toEqual([])
     const already = `${list}Add tofu to the end.\n`
     expect(receive({ base: already, mine: already, theirs: swap(already, '[ ] milk', '[x] milk'), request }).hints).toEqual([])
+    // The sentence was in the note before; the AI only edited that line.
+    expect(receive({ base: already, mine: already, theirs: swap(already, 'Add tofu to the end.', 'Add tofu to the end. (done)'), request }).hints).toEqual([])
   })
 
   test('an apology instead of the note shows up as the whole note going away', () => {

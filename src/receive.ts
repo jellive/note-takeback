@@ -1,4 +1,4 @@
-import { hunks, locator } from './align.ts'
+import { edits, locator, type Hunk } from './align.ts'
 import { body, eolOf, join, toRows } from './lines.ts'
 
 /** One edit by the AI. `at` counts lines of the receipt, `before` and `after` keep their line endings. */
@@ -17,17 +17,17 @@ export function receive({ base, mine, theirs, request }: { base: string; mine: s
   const [b, m, t] = [toRows(base), toRows(mine), toRows(theirs)]
   const [bk, mk, tk] = [b, m, t].map(rows => rows.map(r => r.key)) as [string[], string[], string[]]
   const eol = eolOf(mine || theirs)
-  const edits = hunks(bk, tk)
-  const own = hunks(bk, mk)
+  const theirEdits = edits(bk, tk)
+  const myEdits = edits(bk, mk)
   const locate = locator(bk, mk)
 
   const skipped: Skipped[] = []
   const lines: string[] = []
   const changes: Change[] = []
   let used = 0
-  for (const h of edits) {
+  for (const h of theirEdits) {
     const put = tk.slice(h.to, h.to + h.size)
-    const twin = own.some(o => o.from === h.from && o.len === h.len && o.size === h.size && put.every((line, i) => line === mk[o.to + i]))
+    const twin = myEdits.some(o => o.from === h.from && o.len === h.len && o.size === h.size && put.every((line, i) => line === mk[o.to + i]))
     if (twin) continue
     const after = t.slice(h.to, h.to + h.size).map(r => body(r.raw) + eol)
     const place = locate(h.from, h.len, put)
@@ -51,15 +51,15 @@ export function receive({ base, mine, theirs, request }: { base: string; mine: s
   lines.push(...m.slice(used).map(r => r.raw))
 
   const receipt: Receipt = { version: 1, lines, changes }
-  return { text: join(lines, mine || theirs), receipt, skipped, hints: hintsFor(bk, tk, edits, request) }
+  return { text: join(lines, mine || theirs), receipt, skipped, hints: hintsFor(bk, tk, theirEdits, request) }
 }
 
-function hintsFor(base: string[], theirs: string[], edits: ReturnType<typeof hunks>, request = ''): Hint[] {
-  if (!edits.length) return [{ type: 'nothing-changed' }]
+function hintsFor(base: string[], theirs: string[], changed: Hunk[], request = ''): Hint[] {
+  if (!changed.length) return [{ type: 'nothing-changed' }]
   const out: Hint[] = []
   const blanks = (rows: string[]) => rows.filter(x => !x.trim()).length
   let [gone, blank] = [0, 0]
-  for (const h of edits) {
+  for (const h of changed) {
     if (h.len <= h.size) continue
     gone += h.len - h.size
     blank += Math.max(0, blanks(base.slice(h.from, h.from + h.len)) - blanks(theirs.slice(h.to, h.to + h.size)))
@@ -68,7 +68,7 @@ function hintsFor(base: string[], theirs: string[], edits: ReturnType<typeof hun
 
   const asked = toRows(request).map(r => r.key.trim()).find(Boolean) ?? ''
   if (asked.length >= 8 && !base.some(line => line.includes(asked))) {
-    const line = edits.flatMap(h => theirs.slice(h.to, h.to + h.size)).find(x => x.includes(asked))
+    const line = changed.flatMap(h => theirs.slice(h.to, h.to + h.size)).find(x => x.includes(asked))
     if (line) out.push({ type: 'request-in-note', line: line.trim() })
   }
   return out

@@ -3,7 +3,7 @@ import { expect, test } from 'vitest'
 import { receive } from '../src/index.ts'
 import { build, mess, messy, slots, style, write, writeAi } from './model.ts'
 
-const runs = { numRuns: 5000 }
+const runs = { numRuns: Number(process.env.RUNS ?? 5000) }
 const text = (lines: string[]) => lines.map(line => `${line}\n`).join('')
 
 test('when nobody touched the same line, both sides are in the result exactly', () => {
