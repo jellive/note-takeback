@@ -18,6 +18,9 @@ caught it, do the hints of `receive()` fire on it, and do they fire on correct a
 
 Numbers are in `results.json`; each row can be checked in `data/<set>/verdicts.json` against `data/<set>/raw/<id>.md`.
 
+The merge core was fixed at commit f115b12 (placement and line endings, found in review, not from bench data) before
+the saved scores; both sets are scored with it. The hint rules did not change.
+
 ## Use
 
     node bench/score.ts                    # re-score the saved answers, no network
