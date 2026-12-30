@@ -1,0 +1,26 @@
+{
+  "name": "note-takeback",
+  "version": "0.1.0",
+  "private": true,
+  "description": "See every change an AI made to your note, and take back just one of them — even after you kept editing.",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@11.29.1",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "exports": "./src/index.ts",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p ."
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "fast-check": "5.0.1",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "node-diff3": "4.0.0"
+  }
+}
