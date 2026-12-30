@@ -7,7 +7,7 @@
   "type": "module",
   "packageManager": "pnpm@11.29.1",
   "engines": {
-    "node": ">=22.18"
+    "node": ">=24"
   },
   "exports": "./src/index.ts",
   "scripts": {
@@ -17,7 +17,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "typecheck": "tsc -p .",
-    "bench:score": "node bench/score.ts"
+    "bench:score": "node bench/score.ts",
+    "scan": "bash scripts/scan.sh"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
