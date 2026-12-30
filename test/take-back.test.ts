@@ -76,6 +76,17 @@ describe('repeated lines', () => {
   })
 })
 
+test('refuses when I copied the changed line and rewrote the one below', () => {
+  const { receipt } = from('a\np\nz\n', 'x\np\nz\n')
+  expect(takeBack({ current: 'x\nx\nq\nz\n', receipt, id: 1 })).toMatchObject({ ok: false, why: 'unclear' })
+})
+
+test('does not rewrite the bytes of a last line it only passes by', () => {
+  const [composed, decomposed] = ['끝'.normalize('NFC'), '끝'.normalize('NFD')]
+  const { receipt } = from(`a\n${composed}`, `b\n${composed}`)
+  expect(ok(takeBack({ current: `b\n${decomposed}`, receipt, id: 1 })).text).toBe(`a\n${decomposed}`)
+})
+
 describe('deleted and added lines', () => {
   const { text, receipt } = from(list, list.replace('- [ ] eggs\n', ''))
   test('brings a deleted line back next to a line I have edited since', () => {
@@ -85,6 +96,10 @@ describe('deleted and added lines', () => {
   test('also between two lines I have only ticked', () => {
     expect(ok(takeBack({ current: text.replace('[ ] milk', '[x] milk').replace('[ ] bread', '[x] bread'), receipt, id: 1 })).text)
       .toBe('# Groceries\n- [x] milk\n- [ ] eggs\n- [x] bread\n- [ ] leek\n')
+  })
+  test('goes below a line I have written into the same gap', () => {
+    expect(ok(takeBack({ current: text.replace('- [ ] bread', 'my line\n- [ ] bread'), receipt, id: 1 })).text)
+      .toBe('# Groceries\n- [ ] milk\nmy line\n- [ ] eggs\n- [ ] bread\n- [ ] leek\n')
   })
   test('refuses when nothing next to the gap is left to go by', () => {
     expect(takeBack({ current: text.replace('milk', 'oat milk').replace('bread', 'rye bread'), receipt, id: 1 })).toMatchObject({ ok: false, why: 'edited' })
@@ -97,14 +112,21 @@ describe('deleted and added lines', () => {
 })
 
 test('an answer that wiped the note is fully reversible, byte for byte', () => {
-  for (const mine of ['\uFEFFa\r\n\r\nb  \r\n', 'a\n\nb', '할 일\n'.normalize('NFD'), '\n\n']) {
-    for (const theirs of ['', 'Sorry, I cannot find it.']) {
+  for (const mine of ['\uFEFFa\r\n\r\nb  \r\n', 'a\n\nb', 'a\n\n\r\nb', '할 일\n'.normalize('NFD'), '\n\n']) {
+    for (const theirs of ['', 'Sorry, I cannot find it.', 'a']) {
       const r = receive({ base: mine, mine, theirs })
       let [note, slip]: [string, Receipt] = [r.text, r.receipt]
       for (const { id } of r.receipt.changes) ({ text: note, receipt: slip } = ok(takeBack({ current: note, receipt: slip, id })))
       expect(note).toBe(mine)
     }
   }
+})
+
+test('a wiped note without a final line break comes back without one', () => {
+  const { text, receipt } = receive({ base: 'a\nb\nc', mine: 'a\nc', theirs: 'b' })
+  expect(text).toBe('')
+  const first = ok(takeBack({ current: text, receipt, id: 1 }))
+  expect(ok(takeBack({ current: first.text, receipt: first.receipt, id: 2 })).text).toBe('a\nc')
 })
 
 test('a refusal is not sticky and does not touch the receipt', () => {

@@ -10,19 +10,16 @@ function diff(a: string[], b: string[]): Hunk[] {
   return diffIndices(a, b).map(h => ({ from: h.buffer1[0], len: h.buffer1[1], to: h.buffer2[0], size: h.buffer2[1] }))
 }
 
-/** Shared lines at both ends are matched first. `fromEnd` starts at the bottom, which matters when lines repeat. */
+/** Lines that repeat can be matched in more than one way: this prefers the topmost match, or with `fromEnd` the bottommost. */
 function align(a: string[], b: string[], fromEnd: boolean): Hunk[] {
-  const most = Math.min(a.length, b.length)
-  let [head, tail] = [0, 0]
-  const heads = () => { while (head + tail < most && a[head] === b[head]) head++ }
-  const tails = () => { while (head + tail < most && a[a.length - 1 - tail] === b[b.length - 1 - tail]) tail++ }
-  if (fromEnd) { tails(); heads() } else { heads(); tails() }
-  const [x, y] = [a.slice(head, a.length - tail), b.slice(head, b.length - tail)]
-  if (!x.length && !y.length) return []
-  const found = fromEnd
-    ? diff(x.toReversed(), y.toReversed()).map(h => ({ ...h, from: x.length - h.from - h.len, to: y.length - h.to - h.size })).reverse()
-    : diff(x, y)
-  return found.map(h => ({ ...h, from: h.from + head, to: h.to + head }))
+  if (fromEnd) {
+    return align(a.toReversed(), b.toReversed(), false)
+      .map(h => ({ ...h, from: a.length - h.from - h.len, to: b.length - h.to - h.size }))
+      .reverse()
+  }
+  let head = 0
+  while (head < a.length && head < b.length && a[head] === b[head]) head++
+  return diff(a.slice(head), b.slice(head)).map(h => ({ ...h, from: h.from + head, to: h.to + head }))
 }
 
 /** Cuts a hunk at lines that are certainly the same line. With `guess`, equally long stretches are also paired one by one. */
@@ -48,7 +45,11 @@ function split(a: string[], b: string[], h: Hunk, fromEnd: boolean, guess: boole
 
 /** One edited line, one hunk — so that each can be shown and taken back on its own. */
 export function edits(a: string[], b: string[]): Hunk[] {
-  return align(a, b, false).flatMap(h => split(a, b, h, false, true))
+  const most = Math.min(a.length, b.length)
+  let [head, tail] = [0, 0]
+  while (head < most && a[head] === b[head]) head++
+  while (head + tail < most && a.at(-1 - tail) === b.at(-1 - tail)) tail++
+  return align(a.slice(0, a.length - tail), b.slice(0, b.length - tail), false).flatMap(h => split(a, b, h, false, true))
 }
 
 export type Place = { at: number } | { why: 'edited' | 'unclear'; from: number; to: number }

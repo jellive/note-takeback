@@ -1,5 +1,5 @@
 import { locator } from './align.ts'
-import { join, toRows } from './lines.ts'
+import { ending, isOpen, join, toRows } from './lines.ts'
 import type { Receipt } from './receive.ts'
 
 export type Refusal = { ok: false; why: 'edited' | 'unclear' | 'already' | 'no-such-change'; before: string[]; yours: string[] }
@@ -21,12 +21,14 @@ export function takeBack({ current, receipt, id }: { current: string; receipt: R
   const raws = now.map(r => r.raw)
   // The last line of a note may have lost its line ending only for being last. The receipt still knows it.
   const [end, was] = [now.length - 1, receipt.lines.at(-1)]
-  if (was && end >= 0 && key(was) === now[end]!.key && !raws[end]!.endsWith('\n')) raws[end] = was
+  if (was && end >= 0 && key(was) === now[end]!.key && !ending(raws[end]!)) raws[end] += ending(was)
 
+  // An empty note, or one that ends in a blank line, does not show how it used to end. The receipt does.
+  const open = isOpen(current) || (receipt.open && !now[end]?.key)
   const grown = before.length - after.length
   return {
     ok: true,
-    text: join(raws.toSpliced(place.at, after.length, ...before), current),
+    text: join(raws.toSpliced(place.at, after.length, ...before), current, open),
     receipt: {
       ...receipt,
       lines: receipt.lines.toSpliced(at, after.length, ...before),

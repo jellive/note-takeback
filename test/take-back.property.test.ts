@@ -25,9 +25,9 @@ test('taking everything back, in any order, returns my note byte for byte', () =
 })
 
 test('also when the note is full of repeated and blank lines', () => {
-  return fc.assert(fc.property(messy, fc.array(fc.nat(100), { minLength: 5, maxLength: 5 }), ({ base, mine, theirs }, keys) => {
-    const m = text(mess(base, mine, 'mine'))
-    let { text: note, receipt } = receive({ base: text(base), mine: m, theirs: text(mess(base, theirs, 'ai')) })
+  return fc.assert(fc.property(messy, style, fc.array(fc.nat(100), { minLength: 5, maxLength: 5 }), ({ base, mine, theirs }, s, keys) => {
+    const m = write(mess(base, mine, 'mine'), s)
+    let { text: note, receipt } = receive({ base: write(base, s), mine: m, theirs: writeAi(mess(base, theirs, 'ai'), s) })
     for (const { id } of shuffle(receipt.changes, keys)) {
       const r = takeBack({ current: note, receipt, id })
       if (!r.ok) throw new Error(`refused ${id}: ${r.why}`)

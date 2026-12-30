@@ -104,6 +104,15 @@ describe('bytes I did not touch stay as they were', () => {
     expect(receive({ base: mine, mine, theirs: 'new\nA\nb\n' }).text).toBe('\uFEFFnew\nA\nb\n')
   })
 
+  test('a byte order mark inside a line is part of the line', () => {
+    const mine = 'a\uFEFFb\nc\n'
+    expect(receive({ base: mine, mine, theirs: 'a\uFEFFb\nC\n' }).text).toBe('a\uFEFFb\nC\n')
+  })
+
+  test('my blank line survives when the AI deletes the last line under it', () => {
+    expect(receive({ base: 'a\nb', mine: 'a\n\nb', theirs: 'a' }).text).toBe('a\n\n')
+  })
+
   test('a missing or extra newline at the very end is not a change', () => {
     expect(receive({ base: 'a\nb', mine: 'a\nb', theirs: 'a\nb\n' })).toMatchObject({ text: 'a\nb', receipt: { changes: [] } })
     expect(receive({ base: 'a\nb\n', mine: 'a\nb\n', theirs: 'a\nb' })).toMatchObject({ text: 'a\nb\n', receipt: { changes: [] } })

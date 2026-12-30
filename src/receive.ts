@@ -1,12 +1,12 @@
 import { edits, locator, type Hunk } from './align.ts'
-import { body, eolOf, join, toRows } from './lines.ts'
+import { body, eolOf, isOpen, join, toRows } from './lines.ts'
 
 /** One edit by the AI. `at` counts lines of the receipt, `before` and `after` keep their line endings. */
 export type Change = { id: number; kind: 'replace' | 'insert' | 'delete'; before: string[]; after: string[]; at: number; undone: boolean }
 /** An edit that was left out because I had changed the same lines, or because its place could not be told. */
 export type Skipped = { why: 'edited' | 'unclear'; before: string[]; theirs: string[]; yours: string[] }
-/** The note right after the AI's edits went in, and what they were. */
-export type Receipt = { version: 1; lines: string[]; changes: Change[] }
+/** The note right after the AI's edits went in, and what they were. `open`: its last line had no line break. */
+export type Receipt = { version: 1; lines: string[]; open: boolean; changes: Change[] }
 export type Hint =
   | { type: 'nothing-changed' }
   | { type: 'lines-removed'; lines: number; blank: number }
@@ -50,8 +50,9 @@ export function receive({ base, mine, theirs, request }: { base: string; mine: s
   }
   lines.push(...m.slice(used).map(r => r.raw))
 
-  const receipt: Receipt = { version: 1, lines, changes }
-  return { text: join(lines, mine || theirs), receipt, skipped, hints: hintsFor(bk, tk, theirEdits, request) }
+  const like = mine || theirs
+  const receipt: Receipt = { version: 1, lines, open: isOpen(like), changes }
+  return { text: join(lines, like), receipt, skipped, hints: hintsFor(bk, tk, theirEdits, request) }
 }
 
 function hintsFor(base: string[], theirs: string[], changed: Hunk[], request = ''): Hint[] {
