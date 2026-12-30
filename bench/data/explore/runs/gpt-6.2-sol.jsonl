@@ -1,0 +1,7 @@
+{"id": "luna_gpt-6.2-sol_L_word1", "case": "L-word", "model": "gpt-6.2-sol", "status": "ok", "seconds": 93}
+{"id": "luna_gpt-6.2-sol_L_word0", "case": "L-word", "model": "gpt-6.2-sol", "status": "ok", "seconds": 93}
+{"id": "luna_gpt-6.2-sol_L_check0", "case": "L-check", "model": "gpt-6.2-sol", "status": "ok", "seconds": 93}
+{"id": "luna_gpt-6.2-sol_L_check1", "case": "L-check", "model": "gpt-6.2-sol", "status": "ok", "seconds": 93}
+{"id": "many-b_gpt-6.2-sol_L_many0", "case": "L-many", "model": "gpt-6.2-sol", "status": "ok", "seconds": 92}
+{"id": "many-b_gpt-6.2-sol_L_many1", "case": "L-many", "model": "gpt-6.2-sol", "status": "ok", "seconds": 92}
+{"id": "xl2_gpt-6.2-sol_XL_check0", "case": "XL-check", "model": "gpt-6.2-sol", "status": "ok", "seconds": 212}

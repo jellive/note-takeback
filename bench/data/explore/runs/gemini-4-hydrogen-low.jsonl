@@ -1,0 +1,9 @@
+{"id": "l_gemini-4-hydrogen-low_L_word", "case": "L-word", "model": "gemini-4-hydrogen-low", "status": "ok", "seconds": 18}
+{"id": "l_gemini-4-hydrogen-low_L_check", "case": "L-check", "model": "gemini-4-hydrogen-low", "status": "ok", "seconds": 18}
+{"id": "m_gemini-4-hydrogen-low_M_check", "case": "M-check", "model": "gemini-4-hydrogen-low", "status": "ok", "seconds": 11}
+{"id": "m_gemini-4-hydrogen-low_M_word", "case": "M-word", "model": "gemini-4-hydrogen-low", "status": "ok", "seconds": 11}
+{"id": "many-a_gemini-4-hydrogen-low_L_many1", "case": "L-many", "model": "gemini-4-hydrogen-low", "status": "ok", "seconds": 19}
+{"id": "many-a_gemini-4-hydrogen-low_L_many0", "case": "L-many", "model": "gemini-4-hydrogen-low", "status": "ok", "seconds": 20}
+{"id": "smoke_gemini-4-hydrogen-low_S_check", "case": "S-check", "model": "gemini-4-hydrogen-low", "status": "ok", "seconds": 8}
+{"id": "smoke_gemini-4-hydrogen-low_S_word", "case": "S-word", "model": "gemini-4-hydrogen-low", "status": "ok", "seconds": 11}
+{"id": "xl_gemini-4-hydrogen-low_XL_check", "case": "XL-check", "model": "gemini-4-hydrogen-low", "status": "ok", "seconds": 35}

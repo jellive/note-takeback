@@ -1,0 +1,96 @@
+{
+  "explore": {
+    "runs": 47,
+    "off": 9,
+    "oldRules": {
+      "caught": 0,
+      "falseAlarm": 0
+    },
+    "hints": {
+      "caught": 9,
+      "missed": 0,
+      "falseAlarm": 25
+    },
+    "byModel": {
+      "claude-haiku-5-5": {
+        "runs": 9,
+        "off": 1,
+        "undone": 0
+      },
+      "claude-sonnet-5-6": {
+        "runs": 9,
+        "off": 0,
+        "undone": 0
+      },
+      "gemini-4-hydrogen-low": {
+        "runs": 9,
+        "off": 0,
+        "undone": 0
+      },
+      "gpt-6-luna": {
+        "runs": 13,
+        "off": 8,
+        "undone": 5
+      },
+      "gpt-6.2-sol": {
+        "runs": 7,
+        "off": 0,
+        "undone": 0
+      }
+    },
+    "kinds": {
+      "dropped-blank": 7,
+      "dropped-line": 0,
+      "not-done": 5,
+      "request-in-note": 1,
+      "other": 1
+    }
+  },
+  "holdout": {
+    "runs": 120,
+    "off": 17,
+    "oldRules": {
+      "caught": 4,
+      "falseAlarm": 0
+    },
+    "hints": {
+      "caught": 9,
+      "missed": 8,
+      "falseAlarm": 33
+    },
+    "byModel": {
+      "claude-haiku-5-5": {
+        "runs": 24,
+        "off": 2,
+        "undone": 0
+      },
+      "claude-sonnet-5-6": {
+        "runs": 24,
+        "off": 0,
+        "undone": 0
+      },
+      "gemini-4-hydrogen-low": {
+        "runs": 24,
+        "off": 3,
+        "undone": 0
+      },
+      "gpt-6-luna": {
+        "runs": 24,
+        "off": 12,
+        "undone": 6
+      },
+      "gpt-6.2-sol": {
+        "runs": 24,
+        "off": 0,
+        "undone": 0
+      }
+    },
+    "kinds": {
+      "dropped-blank": 6,
+      "dropped-line": 6,
+      "not-done": 6,
+      "request-in-note": 0,
+      "other": 12
+    }
+  }
+}

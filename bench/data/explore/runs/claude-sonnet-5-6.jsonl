@@ -1,0 +1,9 @@
+{"id": "l_claude-sonnet-5-6_L_check", "case": "L-check", "model": "claude-sonnet-5-6", "status": "ok", "seconds": 32}
+{"id": "l_claude-sonnet-5-6_L_word", "case": "L-word", "model": "claude-sonnet-5-6", "status": "ok", "seconds": 33}
+{"id": "m_claude-sonnet-5-6_M_word", "case": "M-word", "model": "claude-sonnet-5-6", "status": "ok", "seconds": 14}
+{"id": "m_claude-sonnet-5-6_M_check", "case": "M-check", "model": "claude-sonnet-5-6", "status": "ok", "seconds": 14}
+{"id": "many-a_claude-sonnet-5-6_L_many1", "case": "L-many", "model": "claude-sonnet-5-6", "status": "ok", "seconds": 33}
+{"id": "many-a_claude-sonnet-5-6_L_many0", "case": "L-many", "model": "claude-sonnet-5-6", "status": "ok", "seconds": 33}
+{"id": "smoke_claude-sonnet-5-6_S_word", "case": "S-word", "model": "claude-sonnet-5-6", "status": "ok", "seconds": 5}
+{"id": "smoke_claude-sonnet-5-6_S_check", "case": "S-check", "model": "claude-sonnet-5-6", "status": "ok", "seconds": 6}
+{"id": "xl_claude-sonnet-5-6_XL_check", "case": "XL-check", "model": "claude-sonnet-5-6", "status": "ok", "seconds": 75}

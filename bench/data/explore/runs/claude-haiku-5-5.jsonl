@@ -1,0 +1,9 @@
+{"id": "l_claude-haiku-5-5_L_check", "case": "L-check", "model": "claude-haiku-5-5", "status": "ok", "seconds": 22}
+{"id": "l_claude-haiku-5-5_L_word", "case": "L-word", "model": "claude-haiku-5-5", "status": "ok", "seconds": 23}
+{"id": "m_claude-haiku-5-5_M_check", "case": "M-check", "model": "claude-haiku-5-5", "status": "ok", "seconds": 10}
+{"id": "m_claude-haiku-5-5_M_word", "case": "M-word", "model": "claude-haiku-5-5", "status": "ok", "seconds": 11}
+{"id": "many-a_claude-haiku-5-5_L_many1", "case": "L-many", "model": "claude-haiku-5-5", "status": "ok", "seconds": 24}
+{"id": "many-a_claude-haiku-5-5_L_many0", "case": "L-many", "model": "claude-haiku-5-5", "status": "ok", "seconds": 25}
+{"id": "smoke_claude-haiku-5-5_S_word", "case": "S-word", "model": "claude-haiku-5-5", "status": "ok", "seconds": 5}
+{"id": "smoke_claude-haiku-5-5_S_check", "case": "S-check", "model": "claude-haiku-5-5", "status": "ok", "seconds": 6}
+{"id": "xl_claude-haiku-5-5_XL_check", "case": "XL-check", "model": "claude-haiku-5-5", "status": "ok", "seconds": 49}
