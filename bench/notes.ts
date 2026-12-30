@@ -166,7 +166,7 @@ export function holdoutCases(): Record<string, Case> {
   return cases
 }
 
-if (import.meta.main) {
+if (process.argv[1] === import.meta.filename) {
   const dir = join(import.meta.dirname, 'data', 'holdout')
   mkdirSync(dir, { recursive: true })
   writeFileSync(join(dir, 'cases.json'), `${JSON.stringify(holdoutCases(), null, 1)}\n`)

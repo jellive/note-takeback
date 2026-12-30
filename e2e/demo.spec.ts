@@ -58,7 +58,7 @@ test.describe('in English', () => {
     expect(await labels(page)).toEqual([])
   })
 
-  test('the 30-second flow plays three steps and ends with my edit and the other change in place', async ({ page }) => {
+  test('the playback shows three steps and ends with my edit and the other change in place', async ({ page }) => {
     await page.clock.install()
     await page.goto('')
     await page.getByRole('button', { name: t.play }).click()
@@ -77,6 +77,34 @@ test.describe('in English', () => {
     // It stays live afterwards.
     await takeBack(page, 2).click()
     await expect(note(page)).toHaveValue(FINISHED.replace('[x] Eggs', '[ ] Eggs'))
+  })
+
+  test('on a phone the playback shows the list when it takes a change back, then the result', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 })
+    await page.clock.install()
+    await page.goto('')
+    await page.getByRole('button', { name: t.play }).click()
+    await page.clock.runFor(13_500)
+    await expect(takeBack(page, 1)).toBeInViewport({ ratio: 1 })
+    await expect(takeBack(page, 1)).toHaveText(t.takeBack)
+    await page.clock.runFor(2_200)
+    await expect(takeBack(page, 1)).toHaveText(t.takenBack)
+    await expect(takeBack(page, 1)).toBeInViewport({ ratio: 1 })
+    await page.clock.runFor(2_000)
+    await expect(said(page)).toBeInViewport({ ratio: 1 })
+    await expect(note(page)).toHaveValue(FINISHED)
+  })
+
+  test('with larger text in the browser settings nothing overflows and labels keep to their lines', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 })
+    await page.goto('')
+    await page.evaluate(() => { document.documentElement.style.fontSize = '32px' })
+    await steps(page, 1).click()
+    await steps(page, 2).click()
+    await steps(page, 3).click()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+    const boxes = await page.locator('.who').evaluateAll(all => all.map(e => e.getBoundingClientRect()).map(b => [b.top, b.bottom]))
+    for (let i = 1; i < boxes.length; i++) expect(boxes[i]![0]).toBeGreaterThanOrEqual(boxes[i - 1]![1]! - 0.5)
   })
 
   test('typing during the playback stops it and nothing typed is lost', async ({ page }) => {
@@ -184,7 +212,7 @@ test.describe('in English', () => {
     await expect(note(page)).toHaveValue(before)
     await expect(takeBack(page, 1)).toBeFocused()
     const refusal = change(page, 1).locator('.refusal')
-    await expect(refusal).toContainText('because you edited this line yourself')
+    await expect(refusal).toContainText('because you edited this spot yourself')
     await expect(refusal).toContainText('- [x] Milk, two cartons')
     await expect(refusal).toContainText('- [ ] Milk')
     await expect(said(page)).toContainText('Change 1 was not taken back.')
@@ -276,7 +304,8 @@ test.describe('in Korean', () => {
     expect(real.request.split('\n- ')).toHaveLength(1 + 8)
     await expect(page.locator('.change')).toHaveCount(6)
     expect((await note(page).inputValue()).match(/\[x\]/g)).toHaveLength(5)
-    await expect(page.locator('.notice')).toContainText('빈 줄 1개가 없어졌습니다.')
+    await expect(page.locator('.notice')).toContainText('빈 줄 1개가 빠졌습니다.')
+    await expect(change(page, 4).locator('.where')).toContainText('독서 메모 정리하기 📅 2026-04-04')
     await expect(page.getByText('gpt-6-luna, 2026-12-30')).toBeVisible()
     for (let id = 1; id <= 6; id++) await takeBack(page, id).click()
     await expect(note(page)).toHaveValue(real.base)

@@ -26,18 +26,22 @@ test('receive, keep editing, undo one', () => {
   expect(read('note.md')).toBe(base)
 
   put('note.md', got.out.replace('bread', 'rye bread'))
-  const undone = run('undo', at('r.json'), '1', mine)
+  const [asked, before] = [['undo', at('r.json'), '1', mine], read('r.json')]
+  const undone = run(...asked)
+  expect(run(...asked), 'looking first must not use the change up').toEqual(undone)
+  expect(read('r.json')).toBe(before)
+  expect(run(...asked, '--receipt', at('r.json'))).toEqual(undone)
   expect(undone).toMatchObject({ code: 0, out: '# List\n- [ ] milk\n- [x] eggs\n- [ ] rye bread\n' })
   put('note.md', undone.out)
+  expect(run('undo', at('r.json'), '1', mine)).toMatchObject({ code: 1, out: '' })
   expect(run('undo', at('r.json'), '2', mine).out).toBe('# List\n- [ ] milk\n- [ ] eggs\n- [ ] rye bread\n')
-  expect(run('undo', at('r.json'), '2', mine)).toMatchObject({ code: 1, out: '' })
 })
 
 describe('a refusal', () => {
   test('prints both texts, leaves stdout empty and the receipt alone', () => {
     run('receive', put('base.md', base), put('note.md', base), put('ai.md', theirs), '--receipt', at('r.json'))
     const before = read('r.json')
-    const r = run('undo', at('r.json'), '1', put('note.md', theirs.replace('[x] milk', '[x] oat milk')))
+    const r = run('undo', at('r.json'), '1', put('note.md', theirs.replace('[x] milk', '[x] oat milk')), '--receipt', at('r.json'))
     expect(r).toMatchObject({ code: 1, out: '' })
     expect(r.err).toContain('- [ ] milk')
     expect(r.err).toContain('- [x] oat milk')
@@ -49,8 +53,13 @@ test('says what was left out and what looks odd', () => {
   const r = run('receive', put('base.md', base), put('note.md', base.replace('milk', 'oat milk')), put('ai.md', '# List\n- [x] milk\n- [ ] eggs\nPlease tick off the milk\n'), '--request', 'Please tick off the milk')
   expect(r.code).toBe(0)
   expect(r.out).toContain('- [ ] oat milk')
-  expect(r.err).toContain('Not merged')
+  expect(r.err).toMatch(/Not merged.*\n   yours: - \[ \] oat milk\n   AI:    - \[x\] milk\n/)
   expect(r.err).toContain('your request ended up inside the note')
+})
+
+test('blank lines and spaces at the end of a line can be seen in the list', () => {
+  const mine = 'a  \n\nb\n'
+  expect(run('receive', put('base.md', mine), put('note.md', mine), put('ai.md', 'a\nb\n')).err).toContain('1  a··\n   → a\n2  (blank line)\n   → (nothing)\n')
 })
 
 test('a receipt never lands on top of a note', () => {
@@ -66,7 +75,7 @@ test('when the note cannot be written out, the change can still be taken back', 
   put('merged.md', theirs)
   const before = read('r.json')
   const closed = openSync(at('merged.md'), 'r')
-  const r = spawnSync(process.execPath, [cli, 'undo', at('r.json'), '1', at('merged.md')], { stdio: ['ignore', closed, 'pipe'], encoding: 'utf8' })
+  const r = spawnSync(process.execPath, [cli, 'undo', at('r.json'), '1', at('merged.md'), '--receipt', at('r.json')], { stdio: ['ignore', closed, 'pipe'], encoding: 'utf8' })
   closeSync(closed)
   expect(r.status).toBe(2)
   expect(read('r.json')).toBe(before)

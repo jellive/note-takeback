@@ -53,13 +53,14 @@ export function App() {
   const play = async () => {
     const me = ++run.current
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const smooth = calm ? 'auto' : 'smooth'
     /** Waits, and says whether this playback is still the one running. */
     const after = (ms: number) => new Promise<boolean>(done => setTimeout(() => done(run.current === me), ms))
 
     setPlaying(true)
     setPlayed(true)
     dispatch({ type: 'open', scene: 'steps', lang })
-    if (panes.current!.getBoundingClientRect().bottom > innerHeight) controls.current!.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' })
+    if (panes.current!.getBoundingClientRect().bottom > innerHeight) controls.current!.scrollIntoView({ block: 'start', behavior: smooth })
 
     if (!(await after(1800))) return
     dispatch({ type: 'answer' })
@@ -72,11 +73,20 @@ export function App() {
     }
 
     if (!(await after(4000))) return
+    // On a phone the list lies below the note, so the page goes there for the last step and back for the result.
+    const button = panes.current!.querySelector('.take-back')!.getBoundingClientRect()
+    const away = button.top < 0 || button.bottom > innerHeight
+    if (away) {
+      panes.current!.querySelector('.changes')!.scrollIntoView({ block: 'start', behavior: smooth })
+      if (!(await after(1200))) return
+    }
     setCue(true)
     if (!(await after(900))) return
     setCue(false)
     dispatch({ type: 'take-back' })
     setPlaying(false)
+    if (!away || !(await after(1800))) return
+    controls.current!.scrollIntoView({ block: 'start', behavior: smooth })
   }
 
   const switchLang = () => {

@@ -73,4 +73,4 @@ async function main(model: string, parallel: number) {
   }))
 }
 
-if (import.meta.main) await main(process.argv[2] ?? '', Number(process.argv[3] ?? 4))
+if (process.argv[1] === import.meta.filename) await main(process.argv[2] ?? '', Number(process.argv[3] ?? 4))

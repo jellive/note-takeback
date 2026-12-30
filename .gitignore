@@ -4,3 +4,6 @@ coverage
 test-results
 playwright-report
 .DS_Store
+/receipt.json
+/merged.md
+/back*.md

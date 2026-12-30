@@ -35,7 +35,7 @@ const ko = {
   realFile: '줄이기 전의 답 보기',
   translated: '',
 
-  play: '30초로 보기',
+  play: '재생해서 보기',
   stop: '멈추기',
   again: '다시 보기',
   steps: ['AI 답 받기', '내가 다른 줄 고치기', '한 건 무르기'],
@@ -71,8 +71,8 @@ const ko = {
   hint: (h: Hint) => {
     if (h.type === 'nothing-changed') return 'AI 답에 바뀐 것이 없습니다.'
     if (h.type === 'request-in-note') return `부탁한 말이 노트에 들어가 있습니다: “${h.line}”`
-    if (h.blank === h.lines) return `빈 줄 ${h.lines}개가 없어졌습니다.`
-    return `줄 ${h.lines}개가 없어졌습니다.` + (h.blank ? ` 그중 ${h.blank}개는 빈 줄입니다.` : '')
+    if (h.blank === h.lines) return `AI 답에서 빈 줄 ${h.lines}개가 빠졌습니다.`
+    return `AI 답에서 줄 ${h.lines}개가 빠졌습니다.` + (h.blank ? ` 그중 ${h.blank}개는 빈 줄입니다.` : '')
   },
   hintsNote: '알려 주기만 하고 막지는 않습니다.',
 
@@ -83,8 +83,8 @@ const ko = {
   theirText: 'AI 글',
 
   refusedWhy: {
-    edited: '이 줄을 그 뒤에 직접 고쳤기 때문에 무르지 않았습니다. 노트는 그대로입니다.',
-    unclear: '똑같은 줄이 여럿이라 자리가 두 가지로 읽힙니다. 그래서 무르지 않았습니다. 노트는 그대로입니다.',
+    edited: '이 자리를 그 뒤에 직접 고쳤기 때문에 무르지 않았습니다. 노트는 그대로입니다.',
+    unclear: '자리를 하나로 정할 수 없어 무르지 않았습니다. 똑같은 줄이 여럿이거나 둘레의 줄이 바뀌었습니다. 노트는 그대로입니다.',
     already: '이미 물렀습니다.',
     'no-such-change': '그런 수정이 없습니다.',
   } satisfies Record<Refusal['why'], string>,
@@ -164,7 +164,7 @@ const en: typeof ko = {
   realFile: 'See the whole answer',
   translated: 'I finished the eight below. Tick them all.',
 
-  play: 'Watch it in 30 seconds',
+  play: 'Watch it play',
   stop: 'Stop',
   again: 'Watch again',
   steps: ['Get the AI’s answer', 'Edit another line myself', 'Take back one change'],
@@ -200,8 +200,8 @@ const en: typeof ko = {
   hint: h => {
     if (h.type === 'nothing-changed') return 'The AI’s answer changed nothing.'
     if (h.type === 'request-in-note') return `Your request ended up inside the note: “${h.line}”`
-    if (h.blank === h.lines) return `${some(h.lines, 'blank line')} went missing.`
-    return `${some(h.lines, 'line')} went missing.` + (h.blank ? ` ${h.blank} of them blank.` : '')
+    if (h.blank === h.lines) return `The AI took out ${some(h.lines, 'blank line')}.`
+    return `The AI took out ${some(h.lines, 'line')}.` + (h.blank ? ` ${h.blank} of them blank.` : '')
   },
   hintsNote: 'Hints only tell you. They never block an answer.',
 
@@ -212,8 +212,8 @@ const en: typeof ko = {
   theirText: 'AI’s',
 
   refusedWhy: {
-    edited: 'Not taken back, because you edited this line yourself afterwards. The note has not changed.',
-    unclear: 'Not taken back, because the same line is there several times and the place reads two ways. The note has not changed.',
+    edited: 'Not taken back, because you edited this spot yourself afterwards. The note has not changed.',
+    unclear: 'Not taken back, because its place is not certain: the same line is there more than once, or the lines around it have changed. The note has not changed.',
     already: 'Already taken back.',
     'no-such-change': 'There is no such change.',
   },

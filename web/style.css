@@ -25,7 +25,7 @@
   --on-press: #fff;
   --differs: #f7dfaa;
   --alert: #9d1f17;
-  --row: 34px;
+  --row: 2.125rem;
   --channel: 116px;
   --stone: 24px;
   --display: 'Hahmlet', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', serif;
@@ -82,7 +82,7 @@ header, .intro, .inner, .measured, .limits, footer {
 }
 
 /* Head */
-header { display: flex; align-items: center; gap: 4px 24px; white-space: nowrap; padding-block: 14px; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; white-space: nowrap; padding-block: 14px; }
 .mark { display: flex; align-items: center; gap: 12px; margin-right: auto; font: 700 1.0625rem/1 var(--display); }
 .mark .shell { fill: var(--shell); stroke: var(--ink); }
 .mark .slate { fill: var(--slate); stroke: var(--slate-edge); }

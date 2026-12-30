@@ -8,9 +8,9 @@ An AI assistant hands your whole note back. See every change it made, and take b
 
 Undo goes back in time: everything you wrote since goes too. Here you pick one change by the AI. Your later edits and its other changes stay.
 
-## What I got wrong first
+## Why it is not a guard
 
-I wanted to build a guard. My own note sync had rules that reject a damaged rewrite: the note shrank a lot, the front matter is gone, there is a line like "rest unchanged". The plan was to clean them up and publish them.
+A guard is what I set out to build. My own note sync had rules that reject a damaged rewrite: the note shrank a lot, the front matter is gone, there is a line like "rest unchanged". The plan was to clean them up and publish them.
 
 Then I measured. Five models got made-up notes and one request each ("tick this off", "add this at the end"), and had to return the whole note. Code knew the right answer.
 
@@ -48,9 +48,10 @@ The tool needs three texts: the note the AI read, your note now, and the note th
 | Both changed the same line | keeps yours, lists the AI's version as not merged |
 | Both changed, on lines that touch | takes both |
 | Both added lines in the same place | keeps both, yours first |
+| The AI added a line between two lines that you rewrote | leaves it out and lists it as not merged |
 | You take a change back | the old lines return, everything else stays |
 | You take back a line that you edited since | refuses and shows both texts |
-| The line is there several times and the place reads two ways | refuses |
+| The place is not certain: the same line several times, or the lines around it changed | refuses |
 
 Lines nobody changed keep their bytes: line endings, trailing spaces, decomposed Hangul, byte order mark.
 
@@ -63,6 +64,8 @@ Lines nobody changed keep their bytes: line endings, trailing spaces, decomposed
 - To place a change it matches lines from the top and from the bottom, and refuses when the two disagree. That is not a proof. Among all notes of up to four lines made of three different lines, it picked one of several equally good places in 12 of 12,156 cases.
 - Changing only how a letter is encoded (composed or decomposed) does not count as an edit.
 - It works on lines. Two changes in one line are one change.
+- It does not see moves. A line that the AI moved is two changes: removed here, added there. If you take back only the second, the line is gone until you take back the first as well.
+- Taking back cannot itself be undone. The tool never writes to your note file, so the text you started from is still there.
 
 ## Use
 
@@ -70,11 +73,16 @@ Needs Node 24 or newer.
 
 ```sh
 git clone https://github.com/jellive/note-takeback && cd note-takeback
-corepack enable && pnpm install
+npx pnpm@11 install
 
-node src/cli.ts receive base.md note.md ai.md --receipt receipt.json > merged.md
-node src/cli.ts undo receipt.json 1 merged.md > back.md
+# base.md: what the AI read. note.md: the note now. ai.md: what the AI wrote back.
+node src/cli.ts receive examples/base.md examples/note.md examples/ai.md --receipt receipt.json > merged.md
+node src/cli.ts undo receipt.json 1 merged.md --receipt receipt.json > back.md
+# to take back another one, go on from the last result
+node src/cli.ts undo receipt.json 2 back.md --receipt receipt.json > back2.md
 ```
+
+Without `--receipt`, `undo` only shows the result and remembers nothing. Files have to be UTF-8.
 
 ```ts
 import { receive, takeBack } from './src/index.ts'
@@ -92,7 +100,7 @@ Two pure functions, one dependency ([node-diff3](https://github.com/bhousel/node
 - Every small note there is, compared with an answer key made by brute force.
 - The page itself in a real browser, by keyboard, at phone and desktop widths.
 
-`pnpm test`, `pnpm test:e2e`
+`npx pnpm@11 test`, and `npx pnpm@11 test:e2e` after `npx playwright install chromium`.
 
 ## Related work
 

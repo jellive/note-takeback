@@ -155,7 +155,7 @@ function print(set: string, { table, failed }: ReturnType<typeof scoreSet>) {
   console.log(`old rules: rejected ${table.oldRules.caught} of ${table.off} off answers and ${table.oldRules.falseAlarm} correct ones`)
 }
 
-if (import.meta.main) {
+if (process.argv[1] === import.meta.filename) {
   const results: Record<string, Table> = {}
   for (const set of SETS) {
     const scored = scoreSet(set)

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import { locator } from '../src/align.ts'
 
@@ -35,5 +36,7 @@ test('against every small note there is: no place out of thin air, no refusal wh
     })
   }
   // Reading from the top and from the bottom is not a proof. Notes made of three different lines are the worst case for it.
-  expect(wrong / placed).toBeLessThan(0.005)
+  // Both READMEs give these numbers.
+  expect({ placed, wrong }).toEqual({ placed: 12_156, wrong: 12 })
+  for (const name of ['README.md', 'README.ko.md']) expect(readFileSync(new URL(`../${name}`, import.meta.url), 'utf8')).toMatch(/12 of 12,156 cases|12,156건 중 12건/)
 })

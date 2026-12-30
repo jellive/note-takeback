@@ -63,6 +63,10 @@ describe('saved data', () => {
     expect(Object.fromEntries(SETS.map(set => [set, scoreSet(set).table]))).toEqual(saved)
   })
 
+  test.each(SETS)('scoring %s again gives the saved verdicts', set => {
+    expect(scoreSet(set).verdicts).toEqual(JSON.parse(readFileSync(new URL(`../bench/data/${set}/verdicts.json`, import.meta.url), 'utf8')))
+  })
+
   test('the generator still makes the held-out notes that were sent', () => {
     expect(holdoutCases()).toEqual(JSON.parse(readFileSync(new URL('../bench/data/holdout/cases.json', import.meta.url), 'utf8')))
   })
